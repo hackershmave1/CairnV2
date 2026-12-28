@@ -31,12 +31,19 @@ Every template is the exact body Cairn's `POST /projects` expects:
 
 ```json
 {
+  "title":   "short label shown in the dashboard",
   "origin":  "authorization + scope + guardrails (the anchoring fact)",
   "goal":    "the objective + success criteria + report gate",
-  "hints":   ["technique", "recon", "STRIDE filing", "evidence discipline"],
-  "bootstrap_enabled": true
+  "bootstrap_enabled": true,
+  "hints": [
+    {"content": "technique hint", "creator": "operator"},
+    {"content": "recon hint",     "creator": "operator"}
+  ]
 }
 ```
+
+`title`, `origin` and `goal` are required and non-empty; `hints` is a list of
+`{"content", "creator"}` objects (the server rejects bare strings).
 
 - **`origin` carries the scope and the guardrails**, not a hint. Origin is an
   anchoring fact the agents re-read every OODA loop; a hint can be absorbed late.
@@ -47,8 +54,9 @@ Every template is the exact body Cairn's `POST /projects` expects:
   STRIDE-classified, **and** a markdown report written to `<REPORT_PATH>` before
   the project may conclude. This stops the agent from declaring victory early or
   finishing without a deliverable.
-- **`hints`** are ordered: the class-specific technique, a recon/JS-bundle
-  pointer, the STRIDE filing rule, and the "tested vs. not tested" discipline.
+- **`hints`** are ordered `{"content","creator"}` objects: the class-specific
+  technique, a recon/JS-bundle pointer, the STRIDE filing rule, and the
+  "tested vs. not tested" discipline. `creator` is just a label (e.g. `operator`).
 
 ## Conventions baked into every template
 

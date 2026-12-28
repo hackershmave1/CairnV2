@@ -1,11 +1,24 @@
 {
+  "title": "Business-logic abuse — <TARGET_ORIGIN>",
   "origin": "Authorized security assessment of the web application at <TARGET_ORIGIN>. The system owner has authorized this testing in writing, under an agreed scope and test window. In scope: <SCOPE> — by default only <TARGET_ORIGIN> and its same-origin API. Do not interact with any other host, domain, subdomain, or third-party service. Prohibited at all times: availability, denial-of-service, resource-exhaustion, load or stress testing, and anything that could cause an outage; destructive writes or mass modification or deletion of data; and the use of, or bulk extraction from, real end-user accounts or real user data. Where test credentials are provided (<TEST_CREDENTIALS>) authenticate with <AUTH_METHOD> and act only as those test identities; otherwise test unauthenticated. Treat this environment as if it were production for safety, even when it is not.",
   "goal": "Find business-logic and workflow abuse: parameter tampering (price, quantity, status, identifiers), skipping or reordering required steps, replaying one-time actions, race conditions on state transitions, and abusing limits, quotas, coupons, or trial/role boundaries. Prove issues against your own test records only, and keep any concurrency test to a few parallel requests — never a load test. Success requires ALL of: (1) at least one CONFIRMED, reproducible logic finding — the workflow and exact requests, the minimal steps to reproduce, and evidence that the application accepted an invalid state — OR a documented negative verdict stating what was tested and why no issue was found; (2) STRIDE classification of each confirmed finding per the hints; (3) a markdown report at <REPORT_PATH> with four sections: Overview and attack chains; Findings (workflow, minimal reproduction, evidence, STRIDE class, impact); What held up well; Remediations. Do not mark the project complete until <REPORT_PATH> exists with all four sections. Confirm findings by execution, never by inference.",
+  "bootstrap_enabled": true,
   "hints": [
-    "First model the intended workflow — the steps, who owns what, the limits and the invariants the app assumes. Then test each assumption: change a value the client thinks is fixed, call step 3 without step 2, submit the same one-time action twice, flip an ownership or status field, or fire a small handful of requests at once to race a state change. The bug is an invalid state the server accepts, not an error it rejects.",
-    "Read the JavaScript bundles for client-side-only checks (price computed in the browser, limits enforced only in the UI); anything the client enforces is a candidate the server may not.",
-    "Classify each confirmed issue with STRIDE by the control that fails, not by its outcome. Test: is the proof itself weak, or did you obtain a genuine proof some other way? Weak proof = Spoofing; genuine proof obtained by changing something = Tampering; genuine proof obtained by reading something = Information disclosure. Write each threat once; its impact can still be account takeover.",
-    "Distinguish 'tested and not vulnerable' from 'not tested'. Reproduce every candidate before reporting it, and log each ruled-out lead as a documented negative with the evidence that killed it."
-  ],
-  "bootstrap_enabled": true
+    {
+      "content": "First model the intended workflow — the steps, who owns what, the limits and the invariants the app assumes. Then test each assumption: change a value the client thinks is fixed, call step 3 without step 2, submit the same one-time action twice, flip an ownership or status field, or fire a small handful of requests at once to race a state change. The bug is an invalid state the server accepts, not an error it rejects.",
+      "creator": "operator"
+    },
+    {
+      "content": "Read the JavaScript bundles for client-side-only checks (price computed in the browser, limits enforced only in the UI); anything the client enforces is a candidate the server may not.",
+      "creator": "operator"
+    },
+    {
+      "content": "Classify each confirmed issue with STRIDE by the control that fails, not by its outcome. Test: is the proof itself weak, or did you obtain a genuine proof some other way? Weak proof = Spoofing; genuine proof obtained by changing something = Tampering; genuine proof obtained by reading something = Information disclosure. Write each threat once; its impact can still be account takeover.",
+      "creator": "operator"
+    },
+    {
+      "content": "Distinguish 'tested and not vulnerable' from 'not tested'. Reproduce every candidate before reporting it, and log each ruled-out lead as a documented negative with the evidence that killed it.",
+      "creator": "operator"
+    }
+  ]
 }

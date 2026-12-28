@@ -1,11 +1,24 @@
 {
+  "title": "Injection (SQL/NoSQL/command/SSTI) — <TARGET_ORIGIN>",
   "origin": "Authorized security assessment of the web application at <TARGET_ORIGIN>. The system owner has authorized this testing in writing, under an agreed scope and test window. In scope: <SCOPE> — by default only <TARGET_ORIGIN> and its same-origin API. Do not interact with any other host, domain, subdomain, or third-party service. Prohibited at all times: availability, denial-of-service, resource-exhaustion, load or stress testing, and anything that could cause an outage; destructive writes or mass modification or deletion of data; and the use of, or bulk extraction from, real end-user accounts or real user data. Where test credentials are provided (<TEST_CREDENTIALS>) authenticate with <AUTH_METHOD> and act only as those test identities; otherwise test unauthenticated. Treat this environment as if it were production for safety, even when it is not.",
   "goal": "Find server-side injection: SQL and NoSQL injection, OS command injection, server-side template injection (SSTI), and CRLF/header injection. Prove any issue with a controlled, non-destructive proof — read-only confirmation, not data destruction. Success requires ALL of: (1) at least one CONFIRMED, reproducible injection finding — exact endpoint and parameter, the minimal request(s) to reproduce, and the evidence of injection (error leakage, boolean/content difference, bounded time delay, template evaluation, or out-of-band callback) — OR a documented negative verdict stating what was tested and why no issue was found; (2) STRIDE classification of each confirmed finding per the hints; (3) a markdown report at <REPORT_PATH> with four sections: Overview and attack chains; Findings (endpoint/parameter, minimal reproduction, evidence, STRIDE class, impact); What held up well; Remediations. Do not mark the project complete until <REPORT_PATH> exists with all four sections. Confirm findings by execution, never by inference.",
+  "bootstrap_enabled": true,
   "hints": [
-    "Trace user-controlled input into server-side sinks. Prefer error-based and boolean-based confirmation; if you must use time-based blind techniques, keep the delays short and the number of requests small so you never approach the availability guardrail. For SSTI, use arithmetic-style markers to prove evaluation. Never confirm by dropping/altering tables or bulk-deleting rows — a single controlled read is proof enough.",
-    "Read the JavaScript bundles and prior recon to find parameters and endpoints that reach queries, shell commands, or template rendering — search, filters, export, import, and reporting features are common sinks.",
-    "Classify each confirmed issue with STRIDE by the control that fails, not by its outcome. Test: is the proof itself weak, or did you obtain a genuine proof some other way? Weak proof = Spoofing; genuine proof obtained by changing something = Tampering; genuine proof obtained by reading something = Information disclosure. Write each threat once; its impact can still be account takeover.",
-    "Distinguish 'tested and not vulnerable' from 'not tested'. Reproduce every candidate before reporting it, and log each ruled-out lead as a documented negative with the evidence that killed it."
-  ],
-  "bootstrap_enabled": true
+    {
+      "content": "Trace user-controlled input into server-side sinks. Prefer error-based and boolean-based confirmation; if you must use time-based blind techniques, keep the delays short and the number of requests small so you never approach the availability guardrail. For SSTI, use arithmetic-style markers to prove evaluation. Never confirm by dropping/altering tables or bulk-deleting rows — a single controlled read is proof enough.",
+      "creator": "operator"
+    },
+    {
+      "content": "Read the JavaScript bundles and prior recon to find parameters and endpoints that reach queries, shell commands, or template rendering — search, filters, export, import, and reporting features are common sinks.",
+      "creator": "operator"
+    },
+    {
+      "content": "Classify each confirmed issue with STRIDE by the control that fails, not by its outcome. Test: is the proof itself weak, or did you obtain a genuine proof some other way? Weak proof = Spoofing; genuine proof obtained by changing something = Tampering; genuine proof obtained by reading something = Information disclosure. Write each threat once; its impact can still be account takeover.",
+      "creator": "operator"
+    },
+    {
+      "content": "Distinguish 'tested and not vulnerable' from 'not tested'. Reproduce every candidate before reporting it, and log each ruled-out lead as a documented negative with the evidence that killed it.",
+      "creator": "operator"
+    }
+  ]
 }

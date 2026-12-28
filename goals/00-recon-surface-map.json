@@ -1,11 +1,24 @@
 {
+  "title": "Recon & surface map — <TARGET_ORIGIN>",
   "origin": "Authorized security assessment of the web application at <TARGET_ORIGIN>. The system owner has authorized this testing in writing, under an agreed scope and test window. In scope: <SCOPE> — by default only <TARGET_ORIGIN> and its same-origin API. Do not interact with any other host, domain, subdomain, or third-party service. Prohibited at all times: availability, denial-of-service, resource-exhaustion, load or stress testing, and anything that could cause an outage; destructive writes or mass modification or deletion of data; and the use of, or bulk extraction from, real end-user accounts or real user data. Where test credentials are provided (<TEST_CREDENTIALS>) authenticate with <AUTH_METHOD> and act only as those test identities; otherwise test unauthenticated. Treat this environment as if it were production for safety, even when it is not.",
   "goal": "Build a lightweight surface map of the target. Enumerate reachable in-scope paths, technology and framework fingerprints, routes and API endpoints (especially ones referenced only in client-side JavaScript), request parameters, the authentication surface, and any plainly exposed paths. This phase is reconnaissance ONLY — do not attempt exploitation. Success requires a written surface-map report at <REPORT_PATH> containing four sections: (1) Overview — host, stack, and how the app is structured; (2) Inventory — endpoints and parameters found (note which were discovered in JS bundles vs. crawling), plus the auth/session surface; (3) Notable observations — exposed or interesting paths worth probing later, each as a lead, not a claimed finding; (4) Suggested next goals. Do not mark the project complete until <REPORT_PATH> exists with all four sections. State clearly what was and was not reachable; record uncertainty as uncertainty.",
+  "bootstrap_enabled": true,
   "hints": [
-    "Favor passive and low-touch discovery first: read the application's JavaScript bundles to enumerate routes, API endpoints, parameters and client-side role checks before any active probing. Fingerprint the stack from headers, cookies, and error pages. Keep any directory/content discovery bounded and slow — this is mapping, not a scan.",
-    "Map the authentication and session surface early: where login happens, cookie/token names and flags, and what differs between an unauthenticated and an authenticated view.",
-    "This is recon, so there may be no exploitable finding to classify — that is fine. If you do note a weakness, do not prove it here; record it as a lead for the matching vulnerability-class goal.",
-    "Distinguish 'tested and not reachable' from 'not tested'. Record each lead with the evidence that surfaced it, so later goals can pick them up without re-deriving them."
-  ],
-  "bootstrap_enabled": true
+    {
+      "content": "Favor passive and low-touch discovery first: read the application's JavaScript bundles to enumerate routes, API endpoints, parameters and client-side role checks before any active probing. Fingerprint the stack from headers, cookies, and error pages. Keep any directory/content discovery bounded and slow — this is mapping, not a scan.",
+      "creator": "operator"
+    },
+    {
+      "content": "Map the authentication and session surface early: where login happens, cookie/token names and flags, and what differs between an unauthenticated and an authenticated view.",
+      "creator": "operator"
+    },
+    {
+      "content": "This is recon, so there may be no exploitable finding to classify — that is fine. If you do note a weakness, do not prove it here; record it as a lead for the matching vulnerability-class goal.",
+      "creator": "operator"
+    },
+    {
+      "content": "Distinguish 'tested and not reachable' from 'not tested'. Record each lead with the evidence that surfaced it, so later goals can pick them up without re-deriving them.",
+      "creator": "operator"
+    }
+  ]
 }

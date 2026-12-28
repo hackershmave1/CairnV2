@@ -1,11 +1,24 @@
 {
+  "title": "Cross-site scripting (XSS) — <TARGET_ORIGIN>",
   "origin": "Authorized security assessment of the web application at <TARGET_ORIGIN>. The system owner has authorized this testing in writing, under an agreed scope and test window. In scope: <SCOPE> — by default only <TARGET_ORIGIN> and its same-origin API. Do not interact with any other host, domain, subdomain, or third-party service. Prohibited at all times: availability, denial-of-service, resource-exhaustion, load or stress testing, and anything that could cause an outage; destructive writes or mass modification or deletion of data; and the use of, or bulk extraction from, real end-user accounts or real user data. Where test credentials are provided (<TEST_CREDENTIALS>) authenticate with <AUTH_METHOD> and act only as those test identities; otherwise test unauthenticated. Treat this environment as if it were production for safety, even when it is not.",
   "goal": "Find cross-site scripting: reflected, stored, and DOM-based XSS, plus HTML/attribute injection that leads to script execution. Prove execution with a benign marker only (for example a unique string written into the DOM, or a harmless console/DOM side effect) — never a payload that reads other users' sessions, exfiltrates data, or persists hostile content where real users would hit it. Success requires ALL of: (1) at least one CONFIRMED, reproducible XSS finding — exact URL/endpoint/parameter and sink, the minimal steps to reproduce, and evidence that the marker executed — OR a documented negative verdict stating what was tested and why no issue was found; (2) STRIDE classification of each confirmed finding per the hints; (3) a markdown report at <REPORT_PATH> with four sections: Overview and attack chains; Findings (endpoint/parameter, sink, minimal reproduction, evidence, STRIDE class, impact); What held up well; Remediations. Do not mark the project complete until <REPORT_PATH> exists with all four sections. Confirm findings by execution, never by inference.",
+  "bootstrap_enabled": true,
   "hints": [
-    "Trace user-controlled input into HTML, attribute, JavaScript, and URL sinks. For DOM XSS, read the JavaScript bundles for sinks such as innerHTML, document.write, insertAdjacentHTML, eval, and framework-specific bypasses, then find the source that reaches them. For stored XSS, use a field only your own test account can see and that no real user would load.",
-    "Check the output context (HTML body vs. attribute vs. script vs. URL) to choose a minimal proof, and note any CSP that blocks or shapes execution — a CSP bypass is itself worth recording.",
-    "Classify each confirmed issue with STRIDE by the control that fails, not by its outcome. Test: is the proof itself weak, or did you obtain a genuine proof some other way? Weak proof = Spoofing; genuine proof obtained by changing something = Tampering; genuine proof obtained by reading something = Information disclosure. Write each threat once; its impact can still be account takeover.",
-    "Distinguish 'tested and not vulnerable' from 'not tested'. Reproduce every candidate before reporting it, and log each ruled-out lead as a documented negative with the evidence that killed it."
-  ],
-  "bootstrap_enabled": true
+    {
+      "content": "Trace user-controlled input into HTML, attribute, JavaScript, and URL sinks. For DOM XSS, read the JavaScript bundles for sinks such as innerHTML, document.write, insertAdjacentHTML, eval, and framework-specific bypasses, then find the source that reaches them. For stored XSS, use a field only your own test account can see and that no real user would load.",
+      "creator": "operator"
+    },
+    {
+      "content": "Check the output context (HTML body vs. attribute vs. script vs. URL) to choose a minimal proof, and note any CSP that blocks or shapes execution — a CSP bypass is itself worth recording.",
+      "creator": "operator"
+    },
+    {
+      "content": "Classify each confirmed issue with STRIDE by the control that fails, not by its outcome. Test: is the proof itself weak, or did you obtain a genuine proof some other way? Weak proof = Spoofing; genuine proof obtained by changing something = Tampering; genuine proof obtained by reading something = Information disclosure. Write each threat once; its impact can still be account takeover.",
+      "creator": "operator"
+    },
+    {
+      "content": "Distinguish 'tested and not vulnerable' from 'not tested'. Reproduce every candidate before reporting it, and log each ruled-out lead as a documented negative with the evidence that killed it.",
+      "creator": "operator"
+    }
+  ]
 }

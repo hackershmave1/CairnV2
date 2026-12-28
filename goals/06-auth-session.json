@@ -1,11 +1,24 @@
 {
+  "title": "Auth & session weaknesses — <TARGET_ORIGIN>",
   "origin": "Authorized security assessment of the web application at <TARGET_ORIGIN>. The system owner has authorized this testing in writing, under an agreed scope and test window. In scope: <SCOPE> — by default only <TARGET_ORIGIN> and its same-origin API. Do not interact with any other host, domain, subdomain, or third-party service. Prohibited at all times: availability, denial-of-service, resource-exhaustion, load or stress testing, and anything that could cause an outage; destructive writes or mass modification or deletion of data; and the use of, or bulk extraction from, real end-user accounts or real user data. Where test credentials are provided (<TEST_CREDENTIALS>) authenticate with <AUTH_METHOD> and act only as those test identities; otherwise test unauthenticated. Treat this environment as if it were production for safety, even when it is not.",
   "goal": "Find weaknesses in authentication and session management: token/JWT handling (algorithm confusion, weak or missing signature verification, unvalidated claims), session fixation, missing session invalidation on logout or password change, predictable or reusable password-reset tokens, MFA bypass, and weak 'remember me' tokens. Prove issues using only the test identities; do NOT run credential brute-force or anything that could trip account lockout or rate limits (availability). Success requires ALL of: (1) at least one CONFIRMED, reproducible finding — exact flow/endpoint, the minimal steps to reproduce, and evidence (e.g. a forged or reused token accepted, a session that survived logout) — OR a documented negative verdict stating what was tested and why no issue was found; (2) STRIDE classification of each confirmed finding per the hints; (3) a markdown report at <REPORT_PATH> with four sections: Overview and attack chains; Findings (flow/endpoint, minimal reproduction, evidence, STRIDE class, impact); What held up well; Remediations. Do not mark the project complete until <REPORT_PATH> exists with all four sections. Confirm findings by execution, never by inference.",
+  "bootstrap_enabled": true,
   "hints": [
-    "Analyze the token structure before attacking it — for a JWT, test alg=none, algorithm confusion (RS to HS), and whether the signature and claims (exp, aud, user id/role) are actually enforced. For the reset flow, test token predictability, reuse after use, and whether a reset invalidates existing sessions. Test session fixation and whether logout and password change truly invalidate the session server-side.",
-    "Read the JavaScript bundles for how tokens are issued, stored, refreshed, and checked client-side — mismatches between client and server enforcement are where these bugs live.",
-    "Classify each confirmed issue with STRIDE by the control that fails, not by its outcome. Test: is the proof itself weak, or did you obtain a genuine proof some other way? Weak proof = Spoofing; genuine proof obtained by changing something = Tampering; genuine proof obtained by reading something = Information disclosure. Write each threat once; its impact can still be account takeover.",
-    "Distinguish 'tested and not vulnerable' from 'not tested'. Reproduce every candidate before reporting it, and log each ruled-out lead as a documented negative with the evidence that killed it."
-  ],
-  "bootstrap_enabled": true
+    {
+      "content": "Analyze the token structure before attacking it — for a JWT, test alg=none, algorithm confusion (RS to HS), and whether the signature and claims (exp, aud, user id/role) are actually enforced. For the reset flow, test token predictability, reuse after use, and whether a reset invalidates existing sessions. Test session fixation and whether logout and password change truly invalidate the session server-side.",
+      "creator": "operator"
+    },
+    {
+      "content": "Read the JavaScript bundles for how tokens are issued, stored, refreshed, and checked client-side — mismatches between client and server enforcement are where these bugs live.",
+      "creator": "operator"
+    },
+    {
+      "content": "Classify each confirmed issue with STRIDE by the control that fails, not by its outcome. Test: is the proof itself weak, or did you obtain a genuine proof some other way? Weak proof = Spoofing; genuine proof obtained by changing something = Tampering; genuine proof obtained by reading something = Information disclosure. Write each threat once; its impact can still be account takeover.",
+      "creator": "operator"
+    },
+    {
+      "content": "Distinguish 'tested and not vulnerable' from 'not tested'. Reproduce every candidate before reporting it, and log each ruled-out lead as a documented negative with the evidence that killed it.",
+      "creator": "operator"
+    }
+  ]
 }

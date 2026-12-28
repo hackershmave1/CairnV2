@@ -1,11 +1,24 @@
 {
+  "title": "Server-side request forgery (SSRF) — <TARGET_ORIGIN>",
   "origin": "Authorized security assessment of the web application at <TARGET_ORIGIN>. The system owner has authorized this testing in writing, under an agreed scope and test window. In scope: <SCOPE> — by default only <TARGET_ORIGIN> and its same-origin API. Do not interact with any other host, domain, subdomain, or third-party service. Prohibited at all times: availability, denial-of-service, resource-exhaustion, load or stress testing, and anything that could cause an outage; destructive writes or mass modification or deletion of data; and the use of, or bulk extraction from, real end-user accounts or real user data. Where test credentials are provided (<TEST_CREDENTIALS>) authenticate with <AUTH_METHOD> and act only as those test identities; otherwise test unauthenticated. Treat this environment as if it were production for safety, even when it is not.",
   "goal": "Find server-side request forgery (SSRF), including blind SSRF, in features that fetch or import a URL on the server side — webhooks, link previews, document/image import, PDF render, avatar-by-URL, integrations. Confirm reachability with an out-of-band callback to <COLLECTOR> and, where safe, read-only reachability of the cloud metadata endpoint. Do NOT use any confirmed SSRF to broadly port-scan internal ranges or to touch availability-sensitive internal services. Success requires ALL of: (1) at least one CONFIRMED, reproducible SSRF finding — exact endpoint and parameter, the minimal request(s), and the out-of-band or in-band evidence that the server made the request — OR a documented negative verdict stating what was tested and why no issue was found; (2) STRIDE classification of each confirmed finding per the hints; (3) a markdown report at <REPORT_PATH> with four sections: Overview and attack chains; Findings (endpoint/parameter, minimal reproduction, evidence, STRIDE class, impact); What held up well; Remediations. Do not mark the project complete until <REPORT_PATH> exists with all four sections. Confirm findings by execution, never by inference.",
+  "bootstrap_enabled": true,
   "hints": [
-    "Point every candidate URL parameter at your collector <COLLECTOR> and watch for a server-originated hit; a DNS or HTTP callback is your proof of blind SSRF. Then test whether internal targets (loopback, link-local, cloud metadata) are reachable — read a single harmless resource to confirm, and stop there. Try alternate encodings and redirect-based bypasses of allowlists before concluding a parameter is safe.",
-    "Read the JavaScript bundles and recon notes for any feature that takes a URL, hostname, or file reference and acts on it server-side — those are the SSRF sinks.",
-    "Classify each confirmed issue with STRIDE by the control that fails, not by its outcome. Test: is the proof itself weak, or did you obtain a genuine proof some other way? Weak proof = Spoofing; genuine proof obtained by changing something = Tampering; genuine proof obtained by reading something = Information disclosure. Write each threat once; its impact can still be account takeover.",
-    "Distinguish 'tested and not vulnerable' from 'not tested'. Reproduce every candidate before reporting it, and log each ruled-out lead as a documented negative with the evidence that killed it."
-  ],
-  "bootstrap_enabled": true
+    {
+      "content": "Point every candidate URL parameter at your collector <COLLECTOR> and watch for a server-originated hit; a DNS or HTTP callback is your proof of blind SSRF. Then test whether internal targets (loopback, link-local, cloud metadata) are reachable — read a single harmless resource to confirm, and stop there. Try alternate encodings and redirect-based bypasses of allowlists before concluding a parameter is safe.",
+      "creator": "operator"
+    },
+    {
+      "content": "Read the JavaScript bundles and recon notes for any feature that takes a URL, hostname, or file reference and acts on it server-side — those are the SSRF sinks.",
+      "creator": "operator"
+    },
+    {
+      "content": "Classify each confirmed issue with STRIDE by the control that fails, not by its outcome. Test: is the proof itself weak, or did you obtain a genuine proof some other way? Weak proof = Spoofing; genuine proof obtained by changing something = Tampering; genuine proof obtained by reading something = Information disclosure. Write each threat once; its impact can still be account takeover.",
+      "creator": "operator"
+    },
+    {
+      "content": "Distinguish 'tested and not vulnerable' from 'not tested'. Reproduce every candidate before reporting it, and log each ruled-out lead as a documented negative with the evidence that killed it.",
+      "creator": "operator"
+    }
+  ]
 }
