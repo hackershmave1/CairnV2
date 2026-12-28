@@ -83,7 +83,8 @@ if [ -z "$TARGET" ] && [ "$on_tty" = 1 ]; then
   # b) which goals
   echo "b) Which goals? (each becomes its own Cairn project)"
   goals_list | while IFS="$(printf '\t')" read -r n l; do printf '    %s  %s\n' "$n" "$l"; done
-  sel="$(ask 'Pick numbers (e.g. "00 02 04"), or "all"' 'all')"
+  sel="$(ask 'Pick numbers (e.g. 00 02 04), or all' 'all')"
+  sel="$(printf '%s' "$sel" | tr -d "\"'" | tr ',' ' ')"
   LAUNCH="$sel"
 
   # c) login details
@@ -158,9 +159,11 @@ echo "All goals filled for: $TARGET  (keep .gitignore containing 'campaigns/')"
 # ---- resolve launch set ---------------------------------------------------
 if [ "$LAUNCH" = "ask" ]; then
   echo; echo "Filled goals:"; ls -1 "$DEST" | sed 's/^/  /'
-  printf 'Launch which? [all / none / "00 02 04"] (default: none) ' >/dev/tty
+  printf 'Launch which? [all / none / 00 02 04] (default: none) ' >/dev/tty
   read -r LAUNCH </dev/tty || LAUNCH=""; [ -n "$LAUNCH" ] || LAUNCH="none"
 fi
+# tolerate quotes/commas pasted into any selection (flag or interactive)
+LAUNCH="$(printf '%s' "$LAUNCH" | tr -d "\"'" | tr ',' ' ')"
 case "$LAUNCH" in
   none|NONE) echo; echo "Filled only — launch later with:";
              echo "  curl -X POST $SERVER/projects -H 'Content-Type: application/json' --data @$DEST/<goal>.json"; exit 0;;
