@@ -202,6 +202,15 @@ Run the fast regression suite without Docker or live model endpoints:
 uv run --project cairn --group dev pytest
 ```
 
+## Template goals & deployment
+
+- **[`goals/`](./goals/README.md)** — premade, reusable campaign templates, one per
+  phase of a web-app assessment (recon → access → per-class sweeps → triage/report).
+  Each is a complete `origin`/`goal`/`hints` project with target-specific values left
+  as placeholders; fill them in ([`goals/ADAPTATION.md`](./goals/ADAPTATION.md)) and POST.
+- **[`docs/DEPLOY.md`](./docs/DEPLOY.md)** — step-by-step deployment with a cheap
+  OpenRouter model via the `pi` worker, then launching a template goal.
+
 ## Disclaimer
 
 Cairn is a general-purpose problem-solving engine. Although it supports penetration testing, CTF solving, security assessment, and vulnerability research workflows, it is intended to be used only in environments where you have explicit authorization to operate.
