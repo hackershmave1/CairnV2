@@ -2,7 +2,7 @@ services:
   cairn-server:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.deploy
     image: cairn-app
     container_name: cairn-server
     ports:
@@ -24,7 +24,7 @@ services:
   cairn-dispatcher:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.deploy
     image: cairn-app
     container_name: cairn-dispatcher
     volumes:

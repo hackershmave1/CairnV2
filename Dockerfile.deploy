@@ -1,0 +1,43 @@
+# syntax=docker/dockerfile:1
+
+############################################################
+# Cairn application image (serves BOTH the server and the
+# dispatcher — the command is chosen at `docker run` time).
+#
+# Build:   docker build -f Dockerfile.deploy -t cairn-app .
+# Server:  docker run ... cairn-app uv run cairn serve --host 0.0.0.0
+# Disp.:   docker run ... cairn-app uv run cairn dispatch --config dispatch.yaml
+############################################################
+FROM ghcr.io/astral-sh/uv:python3.13-trixie
+
+# PyPI index. Upstream pins an Aliyun (China) mirror in pyproject.toml.
+# Override it so the build works anywhere; set back to the mirror if you
+# are building from inside mainland China.
+ARG PIP_INDEX=https://pypi.org/simple
+ENV UV_DEFAULT_INDEX=${PIP_INDEX} \
+    UV_LINK_MODE=copy \
+    PYTHONUNBUFFERED=1 \
+    TZ=UTC
+
+WORKDIR /cairn
+
+# ---- Layer 1: dependencies only (cached unless deps change) ----
+COPY ./cairn/pyproject.toml ./cairn/uv.lock /cairn/
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --frozen --no-install-project
+
+# ---- Layer 2: application source ----
+COPY ./cairn /cairn
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --frozen
+
+EXPOSE 8000
+
+# In-image healthcheck for the SERVER role (ignored for the dispatcher,
+# which has no listening port). Mirrors docker-compose.
+HEALTHCHECK --interval=10s --timeout=5s --retries=12 --start-period=5s \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/projects', timeout=5)" || exit 1
+
+# Default role is the API server. Compose / `docker run` overrides this
+# to launch the dispatcher from the same image.
+CMD ["uv", "run", "cairn", "serve", "--host", "0.0.0.0", "--no-access-log"]
