@@ -63,6 +63,16 @@ class Pure(unittest.TestCase):
     def test_host_from_target(self):
         self.assertEqual(c.host_from_target("https://dashboard.cmpentest.link/x"), "dashboard.cmpentest.link")
 
+    def test_match_project_tolerates_target_suffix(self):
+        projects = [
+            {"id": "proj_010", "title": "Injection (SQL/NoSQL/command/SSTI)"},               # no suffix
+            {"id": "proj_014", "title": "Injection (SQL/NoSQL/command/SSTI)"},               # newest match
+            {"id": "proj_020", "title": "Access control (IDOR/BOLA/BFLA) — https://t.test/"},
+        ]
+        goal_title = "Injection (SQL/NoSQL/command/SSTI) — https://t.test/"
+        self.assertEqual(c.match_project(projects, goal_title), "proj_014")  # newest, suffix-tolerant
+        self.assertIsNone(c.match_project(projects, "Totally Different Phase — x"))
+
     def test_filter_log_keeps_only_this_project(self):
         text = ("INFO scheduler.loop dispatched reason project=proj_014 worker=x\n"
                 "INFO scheduler.loop dispatched reason project=proj_002 worker=y\n"

@@ -209,16 +209,30 @@ def ask(prompt, default=''):
     return a or default
 
 
-def project_for_goal(server, campaign, num):
-    """Resolve (pid, goal_file) for a stage by matching the filled goal's title to a project."""
+def title_key(t):
+    """The stable part of a project title: the phase label before the ' — <target>' suffix."""
+    return (t or '').split(' — ')[0].strip()
+
+
+def match_project(projects, goal_title):
+    """Newest project whose title phase matches the goal's (tolerant of the target suffix). pid or None."""
+    key = title_key(goal_title)
+    hits = [p for p in projects if title_key(p.get('title')) == key]
+    return hits[-1]['id'] if hits else None
+
+
+def project_for_goal(server, campaign, num, pid=None):
+    """Resolve (pid, goal_file) for a stage. Prefer an explicit pid; else match by title phase."""
     g = resolve_goal(campaign, num)
     if not g:
         die(f"no goal matching '{num}' in campaigns/{campaign}/goals/")
+    if pid:
+        return pid, g
     title = json.load(open(g, encoding='utf-8'))['title']
-    matches = [p for p in http_get(server, '/projects') if p.get('title') == title]
-    if not matches:
-        die(f"no project titled {title!r} — launch stage {num} first")
-    return matches[-1]['id'], g
+    found = match_project(http_get(server, '/projects'), title)
+    if not found:
+        die(f"no project matching {title_key(title)!r} — launch stage {num} first, or pass --pid proj_NNN")
+    return found, g
 
 
 def filter_log(text, pid):
@@ -247,12 +261,12 @@ def save_stage_log(pid, dest):
         return None
 
 
-def do_fetch(server, campaign, num):
-    """Resolve the project for a goal, docker cp its workspace out, and save its worker log.
+def do_fetch(server, campaign, num, pid=None):
+    """Resolve the project for a goal, docker cp its workspace out, and save its dispatcher log.
 
     Returns (pid, dest_dir, report_path_or_None).
     """
-    pid, g = project_for_goal(server, campaign, num)
+    pid, g = project_for_goal(server, campaign, num, pid)
     dest = f"campaigns/{campaign}/artifacts/{pid}"
     os.makedirs(dest, exist_ok=True)
     try:
@@ -417,7 +431,7 @@ def cmd_hint(a):
 
 def cmd_fetch(a):
     require_deployment_root()
-    pid, dest, rep = do_fetch(a.server, a.campaign, a.num)
+    pid, dest, rep = do_fetch(a.server, a.campaign, a.num, a.pid)
     print(f"copied {worker(pid)}:{WORKSPACE}/ -> {dest}/ (incl. dispatcher.log for this project)")
     print(f"report: {rep}" if rep else "report: (none written yet by this stage)")
 
@@ -435,7 +449,7 @@ def cmd_logs(a):
         die("logs needs <campaign> <num> (or use --dispatcher)")
     # A stage's activity is the dispatcher log filtered to its project id (the worker
     # container is silent: PID 1 is `sleep infinity`, the agent runs via docker exec).
-    pid, _ = project_for_goal(a.server, a.campaign, a.num)
+    pid, _ = project_for_goal(a.server, a.campaign, a.num, a.pid)
     if a.follow:
         proc = subprocess.Popen(['docker', 'compose', 'logs', '-f', 'cairn-dispatcher'],
                                 stdout=subprocess.PIPE, text=True)
@@ -503,7 +517,7 @@ def cmd_chain(a):
         if st is None:
             die(f"  stage {n} did not finish within {a.timeout}s — chain halted (project {pid} still running).", 2)
         print(f"  stage {n} finished: {st}")
-        _, dest, rep = do_fetch(a.server, a.campaign, n)
+        _, dest, rep = do_fetch(a.server, a.campaign, n, pid)
         if not rep:
             die(f"  stage {n} wrote no report under {dest} — chain halted (nothing to seed forward).", 2)
         print(f"  fetched report: {rep}")
@@ -575,8 +589,9 @@ def build_parser():
     s.add_argument('--creator', default='operator')
     add_server(s); s.set_defaults(func=cmd_hint)
 
-    s = sub.add_parser('fetch', help="copy a stage's worker workspace (+ worker.log) into artifacts/")
+    s = sub.add_parser('fetch', help="copy a stage's worker workspace (+ dispatcher.log) into artifacts/")
     s.add_argument('campaign'); s.add_argument('num')
+    s.add_argument('--pid', help='target this project id directly, skipping the title match')
     add_server(s); s.set_defaults(func=cmd_fetch)
 
     s = sub.add_parser('logs', help="print/save a stage's activity from the dispatcher log")
@@ -584,6 +599,7 @@ def build_parser():
     s.add_argument('--dispatcher', action='store_true', help='show the full dispatcher log, not one project')
     s.add_argument('--follow', action='store_true', help='stream live')
     s.add_argument('--save', action='store_true', help='write to campaigns/<c>/artifacts/<pid>/dispatcher.log')
+    s.add_argument('--pid', help='target this project id directly, skipping the title match')
     add_server(s); s.set_defaults(func=cmd_logs)
 
     s = sub.add_parser('wait', help='poll a project until it finishes')
