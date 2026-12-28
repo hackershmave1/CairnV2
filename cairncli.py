@@ -10,7 +10,7 @@ Run from the Cairn deployment root. Subcommands:
   launch    launch one filled goal (optionally seed a prior report + inject creds)
   hint      inject a hint into a running project
   fetch     copy a finished stage's worker workspace (+ worker.log) into campaigns/<name>/artifacts/
-  logs      print or save a stage's worker logs (or the dispatcher's, with --dispatcher)
+  logs      print or save a stage's activity from the dispatcher log (or the full log, with --dispatcher)
   wait      poll a project until it finishes
   status    list projects (optionally filtered by a title substring)
   chain     run stages in order: launch -> wait -> fetch -> seed next -> ...
@@ -221,13 +221,27 @@ def project_for_goal(server, campaign, num):
     return matches[-1]['id'], g
 
 
-def save_worker_log(pid, dest):
-    """Best-effort: write the worker container's logs to dest/worker.log. Returns the path or None."""
+def filter_log(text, pid):
+    """Lines of a dispatcher log that concern one project (every line is tagged project=proj_NNN)."""
+    return [ln for ln in text.splitlines() if pid in ln]
+
+
+def dispatcher_log_text():
+    res = subprocess.run(['docker', 'compose', 'logs', 'cairn-dispatcher'], capture_output=True, text=True)
+    return res.stdout + res.stderr
+
+
+def save_stage_log(pid, dest):
+    """Best-effort: write this project's slice of the dispatcher log to dest/dispatcher.log.
+
+    The worker container's PID 1 is `sleep infinity` and the agent runs via `docker exec`,
+    so `docker logs <worker>` is empty — the real trace lives in the dispatcher log.
+    """
     try:
-        lg = subprocess.run(['docker', 'logs', worker(pid)], capture_output=True, text=True)
-        path = os.path.join(dest, 'worker.log')
+        lines = filter_log(dispatcher_log_text(), pid)
+        path = os.path.join(dest, 'dispatcher.log')
         with open(path, 'w', encoding='utf-8') as fh:
-            fh.write(lg.stdout + lg.stderr)
+            fh.write("\n".join(lines) + ("\n" if lines else ""))
         return path
     except Exception:
         return None
@@ -246,7 +260,7 @@ def do_fetch(server, campaign, num):
                        check=True, capture_output=True, text=True)
     except subprocess.CalledProcessError as e:
         die(f"docker cp failed for {worker(pid)}: {(e.stderr or '').strip()}")
-    save_worker_log(pid, dest)
+    save_stage_log(pid, dest)
     base = os.path.basename(g)[:-5]
     rep = os.path.join(dest, f"REPORT-{base}.md")
     return pid, dest, (rep if os.path.isfile(rep) else None)
@@ -404,7 +418,7 @@ def cmd_hint(a):
 def cmd_fetch(a):
     require_deployment_root()
     pid, dest, rep = do_fetch(a.server, a.campaign, a.num)
-    print(f"copied {worker(pid)}:{WORKSPACE}/ -> {dest}/ (incl. worker.log)")
+    print(f"copied {worker(pid)}:{WORKSPACE}/ -> {dest}/ (incl. dispatcher.log for this project)")
     print(f"report: {rep}" if rep else "report: (none written yet by this stage)")
 
 
@@ -419,22 +433,33 @@ def cmd_logs(a):
         return
     if not (a.campaign and a.num):
         die("logs needs <campaign> <num> (or use --dispatcher)")
+    # A stage's activity is the dispatcher log filtered to its project id (the worker
+    # container is silent: PID 1 is `sleep infinity`, the agent runs via docker exec).
     pid, _ = project_for_goal(a.server, a.campaign, a.num)
-    w = worker(pid)
     if a.follow:
-        subprocess.run(['docker', 'logs', '-f', w])
+        proc = subprocess.Popen(['docker', 'compose', 'logs', '-f', 'cairn-dispatcher'],
+                                stdout=subprocess.PIPE, text=True)
+        try:
+            for line in proc.stdout:
+                if pid in line:
+                    sys.stdout.write(line); sys.stdout.flush()
+        except KeyboardInterrupt:
+            pass
+        finally:
+            proc.terminate()
         return
-    res = subprocess.run(['docker', 'logs', w], capture_output=True, text=True)
-    out = res.stdout + res.stderr
+    lines = filter_log(dispatcher_log_text(), pid)
     if a.save:
         dest = f"campaigns/{a.campaign}/artifacts/{pid}"
         os.makedirs(dest, exist_ok=True)
-        path = os.path.join(dest, 'worker.log')
+        path = os.path.join(dest, 'dispatcher.log')
         with open(path, 'w', encoding='utf-8') as fh:
-            fh.write(out)
-        print(f"saved {path} ({len(out)} bytes)")
+            fh.write("\n".join(lines) + ("\n" if lines else ""))
+        print(f"saved {path} ({len(lines)} lines for {pid})")
+    elif not lines:
+        print(f"(no dispatcher lines yet for {pid})")
     else:
-        sys.stdout.write(out)
+        sys.stdout.write("\n".join(lines) + "\n")
 
 
 def cmd_wait(a):
@@ -554,11 +579,11 @@ def build_parser():
     s.add_argument('campaign'); s.add_argument('num')
     add_server(s); s.set_defaults(func=cmd_fetch)
 
-    s = sub.add_parser('logs', help="print/save a stage's worker logs (or the dispatcher's)")
+    s = sub.add_parser('logs', help="print/save a stage's activity from the dispatcher log")
     s.add_argument('campaign', nargs='?'); s.add_argument('num', nargs='?')
-    s.add_argument('--dispatcher', action='store_true', help='show the dispatcher log instead of a worker')
-    s.add_argument('--follow', action='store_true', help='stream live (docker logs -f)')
-    s.add_argument('--save', action='store_true', help='write to campaigns/<c>/artifacts/<pid>/worker.log')
+    s.add_argument('--dispatcher', action='store_true', help='show the full dispatcher log, not one project')
+    s.add_argument('--follow', action='store_true', help='stream live')
+    s.add_argument('--save', action='store_true', help='write to campaigns/<c>/artifacts/<pid>/dispatcher.log')
     add_server(s); s.set_defaults(func=cmd_logs)
 
     s = sub.add_parser('wait', help='poll a project until it finishes')

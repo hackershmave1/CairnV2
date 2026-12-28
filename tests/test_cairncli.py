@@ -63,6 +63,14 @@ class Pure(unittest.TestCase):
     def test_host_from_target(self):
         self.assertEqual(c.host_from_target("https://dashboard.cmpentest.link/x"), "dashboard.cmpentest.link")
 
+    def test_filter_log_keeps_only_this_project(self):
+        text = ("INFO scheduler.loop dispatched reason project=proj_014 worker=x\n"
+                "INFO scheduler.loop dispatched reason project=proj_002 worker=y\n"
+                "INFO tasks.common starting container exec container=cairn-dispatch-proj_014\n")
+        lines = c.filter_log(text, "proj_014")
+        self.assertEqual(len(lines), 2)
+        self.assertTrue(all("proj_014" in ln for ln in lines))
+
 
 class ResolveGoal(unittest.TestCase):
     def test_resolve_goal_hit_and_miss(self):
