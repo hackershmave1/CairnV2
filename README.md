@@ -220,6 +220,7 @@ from a gitignored `--creds-file` and injected into the POST only
 
 ```bash
 ./cairncli setup                       # wizard: fill a target into goals, confirm backend, launch
+./cairncli setup --subdomains ...      # scope the whole domain + all subdomains (else: single host only)
 ./cairncli launch <campaign> 02 --seed-last   # launch one stage, seeding the prior report as a hint
 ./cairncli fetch  <campaign> 02        # copy a finished stage's workspace (+ dispatcher.log) into artifacts/
 ./cairncli logs   <campaign> 02        # that stage's activity from the dispatcher log (--follow to stream, --save to keep)

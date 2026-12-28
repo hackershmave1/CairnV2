@@ -63,6 +63,18 @@ class Pure(unittest.TestCase):
     def test_host_from_target(self):
         self.assertEqual(c.host_from_target("https://dashboard.cmpentest.link/x"), "dashboard.cmpentest.link")
 
+    def test_base_domain(self):
+        self.assertEqual(c.base_domain("app.x.kurocyber.com"), "kurocyber.com")
+        self.assertEqual(c.base_domain("kurocyber.com"), "kurocyber.com")
+
+    def test_scope_text(self):
+        single = c.scope_text("https://app.kurocyber.com/")
+        self.assertIn("app.kurocyber.com", single)
+        self.assertIn("same-origin", single)
+        subs = c.scope_text("https://app.kurocyber.com/", subdomains=True)
+        self.assertIn("kurocyber.com and all its subdomains", subs)
+        self.assertIn("*.kurocyber.com", subs)
+
     def test_match_project_tolerates_target_suffix(self):
         projects = [
             {"id": "proj_010", "title": "Injection (SQL/NoSQL/command/SSTI)"},               # no suffix

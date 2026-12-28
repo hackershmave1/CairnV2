@@ -115,6 +115,24 @@ def host_from_target(target):
     return re.sub(r'[^A-Za-z0-9._-]', '_', re.sub(r'^[a-z]+://', '', target).split('/')[0])
 
 
+def base_domain(host):
+    """Best-effort registrable domain: the last two labels (e.g. app.x.kurocyber.com -> kurocyber.com).
+
+    Heuristic — wrong for multi-part TLDs like co.uk; pass --scope for those.
+    """
+    parts = host.split('.')
+    return '.'.join(parts[-2:]) if len(parts) >= 2 else host
+
+
+def scope_text(target, subdomains=False):
+    """The <SCOPE> string: a single host by default, or the whole domain + subdomains."""
+    if subdomains:
+        bd = base_domain(host_from_target(target))
+        return (f"the domain {bd} and all its subdomains (e.g. *.{bd}), including {target}; "
+                f"do not test any other domain or third-party service")
+    return f"{target} and its same-origin API only; do not test any other host, subdomain, or third-party service"
+
+
 # --------------------------------------------------------------------------
 # IO helpers
 # --------------------------------------------------------------------------
@@ -290,6 +308,7 @@ def cmd_setup(a):
         die("goals/ not found — pull the template library first.")
     creds_text = read_creds_file(a.creds_file) if a.creds_file else ''
     name, target, scope, auth, collector, launch = a.name, a.target, a.scope, a.auth, a.collector, a.launch
+    subdomains = a.subdomains
 
     if target is None and sys.stdin.isatty():
         print("=== Cairn campaign setup ===")
@@ -313,7 +332,9 @@ def cmd_setup(a):
                                 else "log in using the provided test credentials via the standard login flow")
                 creds_text = f"username: {uname}, password: {pw}"
                 print("   (creds kept in memory, sent only in the launch request — not written to any file)")
-        scope = scope or ask("   Scope", f"{target} and its same-origin API only")
+        if not subdomains:
+            subdomains = ask("   Include ALL subdomains of the target domain in scope?", "n").lower().startswith('y')
+        scope = scope or ask("   Scope", scope_text(target, subdomains))
         sel = [s.lower() for s in normalize_selection(launch)]
         if 'all' in sel or '05' in sel:
             collector = collector or ask("   OOB collector for blind SSRF (05), blank to skip", "")
@@ -321,7 +342,7 @@ def cmd_setup(a):
     if not target:
         die("--target is required (non-interactive).")
     name = name or host_from_target(target)
-    scope = scope or f"{target} and its same-origin API only"
+    scope = scope or scope_text(target, subdomains)
     if creds_text:
         auth = auth or "log in using the provided test credentials via the standard login flow"
     else:
@@ -574,6 +595,7 @@ def build_parser():
     s = sub.add_parser('setup', help='fill a target into goals, confirm backend, launch')
     for f in ('--name', '--target', '--scope', '--auth', '--collector', '--creds-file', '--launch'):
         s.add_argument(f)
+    s.add_argument('--subdomains', action='store_true', help='include all subdomains of the target domain in scope')
     s.add_argument('--yes', action='store_true')
     add_server(s); s.set_defaults(func=cmd_setup)
 
