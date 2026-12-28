@@ -1,0 +1,26 @@
+name: wrapper-ci
+
+on:
+  push:
+    paths: [ "scripts/**", "tests/**", ".shellcheckrc", ".github/workflows/wrapper-ci.yml" ]
+  pull_request:
+    paths: [ "scripts/**", "tests/**", ".shellcheckrc", ".github/workflows/wrapper-ci.yml" ]
+
+jobs:
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - name: Lint scripts
+        run: shellcheck -x scripts/*.sh
+
+  bats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install bats
+        run: sudo apt-get update && sudo apt-get install -y bats
+      - name: Run wrapper tests
+        run: bats tests/

@@ -11,7 +11,7 @@ as-is except where noted.
 | `<TARGET_ORIGIN>` | Base URL of the app you are authorized to test | `https://app.example.test` |
 | `<SCOPE>` | The exact in-scope hosts/paths. Narrow this to your SOW | `app.example.test and its /api/* only` |
 | `<AUTH_METHOD>` | How the agent should authenticate | `the login form at /login`, `a Bearer token in Authorization`, `an API key header X-Api-Key` |
-| `<TEST_CREDENTIALS>` | Test-account identifiers. Use throwaway/non-production accounts | `user: tester@example.test / <password>`; for two-identity tests give both |
+| `<TEST_CREDENTIALS>` | **Not filled into the file.** The wrapper leaves this token in place and injects creds into the POST at launch (see below). | — |
 | `<REPORT_PATH>` | Where the agent writes its markdown report, inside the worker | `/home/kali/workspace/REPORT.md` (default — see "Getting the report out") |
 | `<COLLECTOR>` | Out-of-band callback host for blind SSRF (`05`) only | your interactsh / Collaborator / webhook.site subdomain |
 
@@ -20,9 +20,13 @@ Tips:
 - **Tighten `<SCOPE>`** to match your written authorization. The default allows
   one host plus its same-origin API; if your SOW is narrower, say so here — the
   agent re-reads `origin` every loop.
-- **Credentials belong in `origin`** so the agent can authenticate, but they then
-  land in the SQLite graph and worker logs. Use test accounts, keep the filled-in
-  file gitignored, and rotate the creds after the run.
+- **Credentials are never written to the campaign file** (ADR 0002). The `setup-campaign.sh`
+  wizard takes them as a pasted username/password and keeps them in memory; `launch-goal.sh`
+  and `setup-campaign.sh --creds-file <path>` read a gitignored `username=`/`password=` file.
+  Either way they are injected into the `POST` only. Cairn still stores `origin` (with the
+  creds) in its SQLite graph and worker logs server-side, so: **test accounts only, rotate
+  after the run.** If you hand-edit a template and fill `<TEST_CREDENTIALS>` yourself, you
+  defeat this — leave the token in place and let the wrapper inject.
 - **Give `02` two identities** (two users, or a low-priv and a higher-priv account)
   so it can compare authorized vs. unauthorized responses. With one account it can
   still test unauthenticated-vs-authenticated, but cross-user IDOR needs two.

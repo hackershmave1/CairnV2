@@ -1,0 +1,3 @@
+# shellcheck config for the campaign wrapper scripts
+enable=quote-safe-variables
+source-path=scripts
