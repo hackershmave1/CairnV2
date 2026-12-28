@@ -221,7 +221,9 @@ from a gitignored `--creds-file` and injected into the POST only
 ```bash
 ./cairncli setup                       # wizard: fill a target into goals, confirm backend, launch
 ./cairncli launch <campaign> 02 --seed-last   # launch one stage, seeding the prior report as a hint
-./cairncli fetch  <campaign> 02        # copy a finished stage's workspace into campaigns/<c>/artifacts/
+./cairncli fetch  <campaign> 02        # copy a finished stage's workspace (+ worker.log) into artifacts/
+./cairncli logs   <campaign> 02        # the worker's execution log (--follow to stream, --save to keep)
+./cairncli logs   --dispatcher         # scheduler log (budget stalls, parse errors)
 ./cairncli hint   <project_id> "focus on /api/user/* IDOR"
 ./cairncli status                      # list projects
 ./cairncli chain  <campaign> 00 01 02 --creds-file campaigns/<c>/.creds
