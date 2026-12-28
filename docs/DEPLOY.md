@@ -178,7 +178,7 @@ curl -X POST http://localhost:8000/projects \
 ```
 
 The response returns the new project with its `id` and the two seed facts
-(`origin`, `goal`). Within a tick or two, `docker ps` shows a `cairn-worker-*`
+(`origin`, `goal`). Within a tick or two, `docker ps` shows a `cairn-dispatch-proj_*`
 container, and Facts begin to accumulate in the UI.
 
 **Run order:** for a clean first pass, run `00` (recon) and `01` (access), then one
@@ -197,7 +197,7 @@ each conclude before starting the next unless you deliberately want them paralle
 - **Follow a worker live:**
 
   ```bash
-  docker ps --filter name=cairn-worker
+  docker ps --filter name=cairn-dispatch-proj_
   docker logs -f <worker-container-id>
   ```
 
@@ -224,7 +224,7 @@ each conclude before starting the next unless you deliberately want them paralle
 docker compose down
 
 # Remove any lingering worker containers
-docker ps -a --filter name=cairn-worker -q | xargs -r docker rm -f
+docker ps -a --filter name=cairn-dispatch-proj_ -q | xargs -r docker rm -f
 
 # Full reset, including the fact-graph database
 docker compose down -v && rm -rf ./datas/cairn

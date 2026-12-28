@@ -48,7 +48,7 @@ After the run, copy it out:
 
 ```bash
 # find the worker container for the project
-docker ps --filter name=cairn-worker
+docker ps --filter name=cairn-dispatch-proj_
 
 # copy the report (and anything else the agent saved) to the host
 docker cp <worker-container-id>:/home/kali/workspace/REPORT.md ./REPORT.md
