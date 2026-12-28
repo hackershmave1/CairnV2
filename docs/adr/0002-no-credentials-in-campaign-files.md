@@ -31,7 +31,12 @@ entry (append it if missing) rather than assuming it.
 ## Consequences
 
 - Removes the git-commit risk and the second on-disk copy of credentials.
-- Non-interactive runs need a credential source that is not the command line
-  (shell history) — resolved separately in the grill (creds source mechanism).
+- Credential sources (resolved): **interactive paste** at launch (kept in memory,
+  for quick/test runs) and a **gitignored `--creds-file`** (default
+  `campaigns/<name>/.creds`) for non-interactive or repeatable runs. Both inject
+  into the POST in memory; neither writes to the campaign JSON, and the creds-file
+  is never committed or placed on the command line. A stronger policy for real
+  production-client credentials (secrets manager, or a rule against using real
+  creds at all) is **deferred** to a future ADR when a real engagement needs it.
 - Credentials still exist server-side in Cairn's graph and worker logs; this is
   documented, not eliminated. Test creds + rotation remain mandatory.
