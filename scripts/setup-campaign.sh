@@ -135,6 +135,11 @@ fi
 
 # ---- fill goals -----------------------------------------------------------
 DEST="campaigns/${NAME}/goals"; mkdir -p "$DEST"
+# enforce (don't just assume) that run data holding creds can't be committed
+if ! { [ -f .gitignore ] && grep -qxF 'campaigns/' .gitignore; }; then
+  printf 'campaigns/\n' >> .gitignore
+  echo "Added 'campaigns/' to .gitignore (filled campaigns hold creds — keep them local)."
+fi
 echo; echo "== Filling goals -> $DEST =="
 for t in goals/[0-9][0-9]-*.json; do
   [ -f "$t" ] || continue
@@ -148,13 +153,14 @@ repl = {'<TARGET_ORIGIN>':os.environ['TARGET_ORIGIN'],'<SCOPE>':os.environ['SCOP
         '<AUTH_METHOD>':os.environ['AUTH_METHOD'],'<TEST_CREDENTIALS>':os.environ['TEST_CREDENTIALS'],
         '<REPORT_PATH>':os.environ['REPORT_PATH'],'<COLLECTOR>':os.environ['COLLECTOR']}
 s = open(src, encoding='utf-8').read()
-for k, v in repl.items(): s = s.replace(k, v)
-json.loads(s)
-open(dst, 'w', encoding='utf-8').write(s)
+for k, v in repl.items():
+    s = s.replace(k, json.dumps(v)[1:-1])  # JSON-escape: quotes/backslashes/newlines in values stay valid
+d = json.loads(s)  # fail loudly if substitution broke the JSON
+json.dump(d, open(dst, 'w', encoding='utf-8'), ensure_ascii=False)
 PY
   echo "  filled $base"
 done
-echo "All goals filled for: $TARGET  (keep .gitignore containing 'campaigns/')"
+echo "All goals filled for: $TARGET"
 
 # ---- resolve launch set ---------------------------------------------------
 if [ "$LAUNCH" = "ask" ]; then

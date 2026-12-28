@@ -5,3 +5,4 @@ __pycache__/
 datas/
 dispatch.yaml
 campaign-*.json
+campaigns/

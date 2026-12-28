@@ -65,6 +65,12 @@ rmdir artifacts 2>/dev/null || true
 mkdir -p campaigns/_TEMPLATE/{goals,artifacts,evidence,monitor}
 find campaigns/_TEMPLATE -type d -empty -exec sh -c 'touch "$1/.gitkeep"' _ {} \;
 
+# enforce that relocated run data (which can hold creds) stays out of git
+if ! { [ -f .gitignore ] && grep -qxF 'campaigns/' .gitignore; }; then
+  printf 'campaigns/\n' >> .gitignore
+  echo "Added 'campaigns/' to .gitignore."
+fi
+
 echo "=== new layout ==="
 find campaigns -maxdepth 2 -type d | sort
 
@@ -74,6 +80,5 @@ Next:
   1. Verify the duplicate, then delete it:
        diff -rq campaigns/*/artifacts campaigns/*/_artifacts_DUPLICATE_review_then_delete
        # if identical: rm -rf campaigns/*/_artifacts_DUPLICATE_review_then_delete
-  2. Keep run data out of git (filled campaign JSONs can hold scope/creds):
-       echo 'campaigns/' >> .gitignore
+  2. Run data is kept out of git: 'campaigns/' is in .gitignore (added above if missing).
 EOF
