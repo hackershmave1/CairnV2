@@ -1,26 +1,20 @@
-name: wrapper-ci
+name: cairncli-ci
 
 on:
   push:
-    paths: [ "scripts/**", "tests/**", ".shellcheckrc", ".github/workflows/wrapper-ci.yml" ]
+    paths: [ "cairncli.py", "tests/**", ".github/workflows/wrapper-ci.yml" ]
   pull_request:
-    paths: [ "scripts/**", "tests/**", ".shellcheckrc", ".github/workflows/wrapper-ci.yml" ]
+    paths: [ "cairncli.py", "tests/**", ".github/workflows/wrapper-ci.yml" ]
 
 jobs:
-  shellcheck:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install shellcheck
-        run: sudo apt-get update && sudo apt-get install -y shellcheck
-      - name: Lint scripts
-        run: shellcheck -x scripts/*.sh
-
-  bats:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install bats
-        run: sudo apt-get update && sudo apt-get install -y bats
-      - name: Run wrapper tests
-        run: bats tests/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Byte-compile
+        run: python -m py_compile cairncli.py
+      - name: Unit tests (stdlib unittest)
+        run: python -m unittest discover -s tests -p 'test_cairncli.py' -v

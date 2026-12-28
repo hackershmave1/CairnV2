@@ -4,8 +4,8 @@ Status: Accepted (2026-12-28)
 
 ## Context
 
-The `scripts/` wrapper (`setup-campaign.sh`, `launch-goal.sh`, `add-hint.sh`,
-`reorganize-campaigns.sh`) automates running Cairn campaigns. Cairn is upstream
+The `cairncli` tool (subcommands `setup`, `launch`, `hint`, `fetch`, `wait`,
+`status`, `chain`, `organize`) automates running Cairn campaigns. Cairn is upstream
 `oritera/Cairn`; this repo (`hackershmave1/CairnV2`) is a fork we pull from. We
 needed to decide how much of Cairn the wrapper may reach into.
 

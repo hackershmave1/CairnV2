@@ -25,7 +25,7 @@ Because Cairn still persists `origin` (with creds) server-side, the operational
 control stands: **use throwaway test credentials only, and rotate them after the
 engagement.**
 
-As defence-in-depth, `campaigns/` is in `.gitignore`, and the scripts enforce that
+As defence-in-depth, `campaigns/` is in `.gitignore`, and `cairncli` enforces that
 entry (append it if missing) rather than assuming it.
 
 ## Consequences

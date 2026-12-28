@@ -1,6 +1,6 @@
 # Context — campaign wrapper
 
-Glossary for the operator-facing campaign tooling in `scripts/`. Terms only; no
+Glossary for the operator-facing campaign tooling (`cairncli`). Terms only; no
 implementation detail. Decisions live in `docs/adr/`.
 
 ## Terms

@@ -207,9 +207,30 @@ uv run --project cairn --group dev pytest
 - **[`goals/`](./goals/README.md)** — premade, reusable campaign templates, one per
   phase of a web-app assessment (recon → access → per-class sweeps → triage/report).
   Each is a complete `origin`/`goal`/`hints` project with target-specific values left
-  as placeholders; fill them in ([`goals/ADAPTATION.md`](./goals/ADAPTATION.md)) and POST.
+  as placeholders ([`goals/ADAPTATION.md`](./goals/ADAPTATION.md)).
 - **[`docs/DEPLOY.md`](./docs/DEPLOY.md)** — step-by-step deployment with a cheap
-  OpenRouter model via the `pi` worker, then launching a template goal.
+  OpenRouter model via the `pi` worker.
+
+### `cairncli` — operator CLI
+
+A stdlib-only Python tool (run from the deployment root) that drives a campaign end
+to end. Credentials are never written to a campaign file — they're pasted or read
+from a gitignored `--creds-file` and injected into the POST only
+([`docs/adr/0002`](./docs/adr/0002-no-credentials-in-campaign-files.md)).
+
+```bash
+./cairncli setup                       # wizard: fill a target into goals, confirm backend, launch
+./cairncli launch <campaign> 02 --seed-last   # launch one stage, seeding the prior report as a hint
+./cairncli fetch  <campaign> 02        # copy a finished stage's workspace into campaigns/<c>/artifacts/
+./cairncli hint   <project_id> "focus on /api/user/* IDOR"
+./cairncli status                      # list projects
+./cairncli chain  <campaign> 00 01 02 --creds-file campaigns/<c>/.creds
+```
+
+`chain` runs stages in order — launch → wait for completion → fetch report → seed it
+into the next — with a per-stage `--timeout` and a halt on error or a missing report.
+Design decisions are recorded in [`CONTEXT.md`](./CONTEXT.md) and
+[`docs/adr/`](./docs/adr/); tests in [`tests/`](./tests/) run in CI.
 
 ## Disclaimer
 

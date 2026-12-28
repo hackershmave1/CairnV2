@@ -20,9 +20,9 @@ Tips:
 - **Tighten `<SCOPE>`** to match your written authorization. The default allows
   one host plus its same-origin API; if your SOW is narrower, say so here — the
   agent re-reads `origin` every loop.
-- **Credentials are never written to the campaign file** (ADR 0002). The `setup-campaign.sh`
-  wizard takes them as a pasted username/password and keeps them in memory; `launch-goal.sh`
-  and `setup-campaign.sh --creds-file <path>` read a gitignored `username=`/`password=` file.
+- **Credentials are never written to the campaign file** (ADR 0002). `cairncli setup`
+  takes them as a pasted username/password and keeps them in memory; `cairncli launch`
+  and `cairncli setup --creds-file <path>` read a gitignored `username=`/`password=` file.
   Either way they are injected into the `POST` only. Cairn still stores `origin` (with the
   creds) in its SQLite graph and worker logs server-side, so: **test accounts only, rotate
   after the run.** If you hand-edit a template and fill `<TEST_CREDENTIALS>` yourself, you
