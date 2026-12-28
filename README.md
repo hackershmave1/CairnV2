@@ -148,7 +148,7 @@ docker pull --platform=linux/amd64 ghcr.io/oritera/cairn-worker-container:latest
 Create your local dispatcher configuration and fill in your LLM endpoints and API keys:
 
 ```bash
-cp dispatch.example.yaml dispatch.yaml
+cp examples/dispatch.example.yaml dispatch.yaml
 ```
  
 ### Docker Compose (recommended)

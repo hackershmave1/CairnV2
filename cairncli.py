@@ -319,7 +319,7 @@ def cmd_setup(a):
     print("\n== Backend ==")
     if 'openrouter.ai' not in dy:
         die("dispatch.yaml does NOT reference openrouter.ai.\n"
-            "Copy your OpenRouter template in and add your key:  cp dispatch.openrouter.yaml dispatch.yaml")
+            "Copy your OpenRouter template in and add your key:  cp examples/dispatch.openrouter.yaml dispatch.yaml")
     m = re.search(r'^\s*PI_MODEL:\s*"?([^"#\n]+)', dy, re.M)
     model = m.group(1).strip() if m else "<unset>"
     print(f"dispatch.yaml uses OpenRouter via the pi worker; model: {model}")
